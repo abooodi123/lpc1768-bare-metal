@@ -1,26 +1,37 @@
 # LPC1768 Bare-Metal Drivers and Examples
 
-Bare-metal C for the NXP LPC1768 (Arm Cortex-M3) on an mbed LPC1768 board. Each example drives one or two peripherals directly through their registers, with no SDK, no RTOS and no C library.
+Eight small programs that drive the peripherals of an NXP LPC1768 (Arm Cortex-M3) directly through their registers: GPIO, interrupts, timers, PWM, ADC, DAC and SPI. There is no SDK, no RTOS and no C library, and each program takes about 1 KB of flash or less.
+
+**Built with:** C, GNU Arm toolchain, GNU Make, mbed LPC1768 board
 
 ## Examples
 
-| Example | What it does | Peripherals |
-|---|---|---|
-| [`01-blink`](01-blink) | Blinks an on-board LED | GPIO |
-| [`02-button-led`](02-button-led) | Mirrors a digital input on an LED | GPIO input |
-| [`03-led-chaser`](03-led-chaser) | Runs a light across four LEDs, with buttons to pause, reverse and speed up | GPIO interrupts, Repetitive Interrupt Timer, sleep mode |
-| [`04-adc-dac-7seg`](04-adc-dac-7seg) | Shows a potentiometer level as a digit and repeats it as a voltage | ADC, DAC, 7-segment display |
-| [`05-timer-match`](05-timer-match) | Toggles one LED from an interrupt and another purely in hardware | PLL (100 MHz), Timer 2 match output |
-| [`06-pwm-fade`](06-pwm-fade) | Fades an LED up and down | PWM with latched duty updates |
-| [`07-pulse-width-capture`](07-pulse-width-capture) | Generates a pulse with one timer, measures it with another and displays the result | Timer 3 match, Timer 2 capture |
-| [`08-spi-accelerometer`](08-spi-accelerometer) | Reads X, Y and Z from an ADXL345 | SSP1 as SPI master |
+| Example | What it does | Peripherals | Flash (bytes) |
+|---|---|---|---:|
+| [`01-blink`](01-blink) | Blinks an on-board LED | GPIO | 420 |
+| [`02-button-led`](02-button-led) | Mirrors a digital input on an LED | GPIO input | 400 |
+| [`03-led-chaser`](03-led-chaser) | Runs a light across four LEDs, with buttons to pause, reverse and speed up | GPIO interrupts, Repetitive Interrupt Timer, sleep mode | 1,000 |
+| [`04-adc-dac-7seg`](04-adc-dac-7seg) | Shows a potentiometer level as a digit and repeats it as a voltage | ADC, DAC, 7-segment display | 1,024 |
+| [`05-timer-match`](05-timer-match) | Toggles one LED from an interrupt and another purely in hardware | PLL (100 MHz), Timer 2 match output | 848 |
+| [`06-pwm-fade`](06-pwm-fade) | Fades an LED up and down | PWM with latched duty updates | 604 |
+| [`07-pulse-width-capture`](07-pulse-width-capture) | Generates a pulse with one timer, measures it with another and displays the result | Timer 3 match, Timer 2 capture | 948 |
+| [`08-spi-accelerometer`](08-spi-accelerometer) | Reads X, Y and Z from an ADXL345 | SSP1 as SPI master | 1,120 |
 
-## Details worth a look
+Sizes include the vector table and startup code, built with GCC 13.2.
+
+## Highlights
+
+### A timer that measures another timer
+
+![Timer 3 generates a 2-second pulse, Timer 2 timestamps both edges and the display shows 2](docs/pulse-capture.svg)
+
+`07-pulse-width-capture` tests itself with one jumper wire. Timer 3 produces a 2-second pulse in hardware, Timer 2 saves a timestamp on each edge, and the display shows the measured time.
+
+### More details
 
 - **Interrupts and sleep.** In `03-led-chaser` the CPU sleeps with `WFI` between steps. Interrupts are masked while the flags are checked, so a button press that lands just before the sleep is not missed.
 - **Hardware does the work.** In `05-timer-match` the timer toggles `P0.6` by itself through its match output, next to an interrupt-driven LED for comparison.
-- **Self-test loop.** `07-pulse-width-capture` needs only a jumper wire: one timer produces a 2-second pulse and the other timestamps both edges in hardware.
-- **Sensor check.** `08-spi-accelerometer` reads the ADXL345 device ID first and lights LED1 if the sensor does not answer.
+- **Sensor check.** `08-spi-accelerometer` reads the ADXL345 device ID first and lights LED1 if the sensor does not answer. A version of this driver feeds a live 3D view in [lpc1768-accelerometer-visualizer](https://github.com/abooodi123/lpc1768-accelerometer-visualizer).
 
 ## Wiring
 
