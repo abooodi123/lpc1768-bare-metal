@@ -10,7 +10,7 @@ Eight small programs that drive the peripherals of an NXP LPC1768 (Arm Cortex-M3
 |---|---|---|---:|
 | [`01-blink`](01-blink) | Blinks an on-board LED | GPIO | 420 |
 | [`02-button-led`](02-button-led) | Mirrors a digital input on an LED | GPIO input | 400 |
-| [`03-led-chaser`](03-led-chaser) | Runs a light across four LEDs, with buttons to pause, reverse and speed up | GPIO interrupts, Repetitive Interrupt Timer, sleep mode | 1,000 |
+| [`03-led-chaser`](03-led-chaser) | Runs a light across four LEDs, with buttons to pause, reverse and speed up | GPIO interrupts, Repetitive Interrupt Timer, sleep mode | 1,240 |
 | [`04-adc-dac-7seg`](04-adc-dac-7seg) | Shows a potentiometer level as a digit and repeats it as a voltage | ADC, DAC, 7-segment display | 1,024 |
 | [`05-timer-match`](05-timer-match) | Toggles one LED from an interrupt and another purely in hardware | PLL (100 MHz), Timer 2 match output | 848 |
 | [`06-pwm-fade`](06-pwm-fade) | Fades an LED up and down | PWM with latched duty updates | 604 |
@@ -29,7 +29,7 @@ Sizes include the vector table and startup code, built with GCC 13.2.
 
 ### More details
 
-- **Interrupts and sleep.** In `03-led-chaser` the CPU sleeps with `WFI` between steps. Interrupts are masked while the flags are checked, so a button press that lands just before the sleep is not missed.
+- **Interrupts and sleep.** In `03-led-chaser` the CPU sleeps with `WFI` between steps. A timer or button interrupt wakes it.
 - **Hardware does the work.** In `05-timer-match` the timer toggles `P0.6` by itself through its match output, next to an interrupt-driven LED for comparison.
 - **Sensor check.** `08-spi-accelerometer` reads the ADXL345 device ID first and lights LED1 if the sensor does not answer. A version of this driver feeds a live 3D view in [lpc1768-accelerometer-visualizer](https://github.com/abooodi123/lpc1768-accelerometer-visualizer).
 
